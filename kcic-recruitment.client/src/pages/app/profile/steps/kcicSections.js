@@ -216,7 +216,6 @@ export const workExperience = {
     { name: "institution", label: "Employer's name", required: true, maxLength: 150 },
     { name: "position", label: "Position / rank / designation", required: true, maxLength: 250 },
     { name: "salary", label: "Gross monthly salary (Ksh)", type: "number", required: true, min: 0, step: "any" },
-    { name: "responsibility", label: "Main responsibilities", type: "textarea", maxLength: 500, rows: 2 },
   ],
   columns: [
     ["startDate", "From"], ["endDate", "To", (row) => (row.isCurrent ? "Present" : row.endDate)],
@@ -226,7 +225,7 @@ export const workExperience = {
   toPayload: (v) => ({
     position: v.position, institution: v.institution, startDate: v.startDate,
     endDate: v.isCurrent ? null : dateOrNull(v.endDate), isCurrent: !!v.isCurrent,
-    responsibility: v.responsibility, salary: amount(v.salary),
+    salary: amount(v.salary),
   }),
 };
 

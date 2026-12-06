@@ -1,30 +1,69 @@
-import { advertLines, advertRows, advertFields } from "../lib/jobAdvert";
+import { IconCheck, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
+import { advertLines, fixText } from "../lib/jobAdvert";
+import { applicationSteps, organization } from "../content/organization";
 
-function AdvertSection({ title, rows }) {
-  const lines = advertLines(rows);
-  if (!lines.length) return null;
+function Section({ title, children }) {
   return <section className="space-y-3">
-    <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-    <ol className="list-decimal space-y-2 rounded-xl border border-slate-200 bg-slate-50/60 p-6 pl-10 text-slate-700 marker:font-semibold marker:text-brand-green-600">
-      {lines.map((line, index) => <li key={`${index}-${line}`} className="whitespace-pre-wrap pl-1">{line}</li>)}
-    </ol>
+    <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    {children}
   </section>;
 }
 
-export default function JobAdvertContent({ details }) {
-  const job = details.jobInfo;
-  const fields = advertFields(job).filter(([, value]) => value !== "");
-  const allowances = advertRows(job.allowanceDetails).filter((row) => (row.Description ?? row.description ?? "").trim());
-  return <div className="space-y-8">
-    <dl className="grid gap-4 rounded-xl border border-brand-green-100 bg-brand-green-50/70 p-5 sm:grid-cols-2">
-      {fields.map(([label, value]) => <div key={label}><dt className="text-xs font-semibold uppercase tracking-wide text-brand-green-700">{label}</dt><dd className="mt-0.5 whitespace-pre-wrap font-medium text-slate-900">{value}</dd></div>)}
-    </dl>
-    {job.purpose?.trim() && <section><h3 className="mb-3 text-lg font-semibold text-slate-900">Job purpose / description</h3><p className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50/60 p-6 leading-relaxed text-slate-700">{job.purpose}</p></section>}
-    <AdvertSection title="Key Responsibilities" rows={details.responsibilities} />
-    <AdvertSection title="Requirements" rows={details.requirements} />
-    <AdvertSection title="Competencies and Skills" rows={details.competencies} />
-    <AdvertSection title="Required Documents" rows={advertRows(job.requiredDocuments)} />
-    <AdvertSection title="Application Questions" rows={advertRows(job.questions)} />
-    {!!allowances.length && <section><h3 className="text-lg font-semibold mb-3">Allowance breakdown</h3><ul className="space-y-2">{allowances.map((row, index) => <li key={row.LineNo ?? index}>{row.Description ?? row.description} — {row.Quantity ?? row.quantity ?? ""}</li>)}</ul></section>}
-  </div>;
+/** A bulleted list from BC lines; hidden when empty. */
+export function ListSection({ title, rows }) {
+  const lines = advertLines(rows);
+  if (!lines.length) return null;
+  return <Section title={title}>
+    <ul className="space-y-2.5">
+      {lines.map((line, index) => <li key={`${index}-${line}`} className="flex gap-3 text-slate-700">
+        <IconCheck size={18} className="mt-0.5 shrink-0 text-brand-green-600" aria-hidden="true" />
+        <span className="whitespace-pre-wrap leading-relaxed">{line}</span>
+      </li>)}
+    </ul>
+  </Section>;
+}
+
+export function TextSection({ title, text }) {
+  const value = fixText(text).trim();
+  if (!value) return null;
+  return <Section title={title}><p className="whitespace-pre-wrap leading-relaxed text-slate-700">{value}</p></Section>;
+}
+
+export function HowToApply({ documents }) {
+  return <Section title="How to apply">
+    <ol className="space-y-4">
+      {applicationSteps.map((step, index) => <li key={step.title} className="flex gap-4">
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green-50 text-sm font-semibold text-brand-green-700">{index + 1}</span>
+        <div>
+          <p className="font-medium text-slate-900">{step.title}</p>
+          <p className="text-sm text-slate-600">{step.text}</p>
+          {step.title.startsWith("Attach") && documents?.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">
+            {documents.map((doc) => <li key={doc.code} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">{doc.description}</li>)}
+          </ul>}
+        </div>
+      </li>)}
+    </ol>
+  </Section>;
+}
+
+export function AboutOrganization() {
+  return <section className="surface p-6 space-y-3">
+    <p className="text-xs font-semibold uppercase tracking-wide text-brand-green-700">About the organisation</p>
+    <h2 className="text-lg font-semibold text-slate-900">{organization.name}</h2>
+    {organization.about.map((paragraph) => <p key={paragraph} className="text-sm leading-relaxed text-slate-600">{paragraph}</p>)}
+    {organization.website && <a href={organization.website} target="_blank" rel="noreferrer"
+      className="inline-flex items-center gap-1 text-sm font-semibold text-brand-green-700 hover:underline">
+      Visit {organization.shortName} website <IconExternalLink size={16} aria-hidden="true" />
+    </a>}
+  </section>;
+}
+
+export function Notices() {
+  if (!organization.notices.length) return null;
+  return <section className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
+    <p className="mb-2 flex items-center gap-2 text-sm font-semibold text-amber-900"><IconInfoCircle size={18} aria-hidden="true" /> Good to know</p>
+    <ul className="list-disc space-y-1.5 pl-5 text-sm text-amber-900">
+      {organization.notices.map((notice) => <li key={notice}>{notice}</li>)}
+    </ul>
+  </section>;
 }

@@ -38,9 +38,28 @@ namespace Recruitment.Server.DTOs
         [JsonPropertyName("purpose")]
         public string Purpose { get; set; } = string.Empty;
 
+        // ── From GetJobAdvertDetails (blank when Business Central does not have it yet) ──
+        [JsonPropertyName("jobRefNo")] public string JobRefNo { get; set; } = string.Empty;
+        [JsonPropertyName("jobGrade")] public string JobGrade { get; set; } = string.Empty;
+        [JsonPropertyName("contractType")] public string ContractType { get; set; } = string.Empty;
+        [JsonPropertyName("durationOfService")] public string DurationOfService { get; set; } = string.Empty;
+        [JsonPropertyName("educationLevel")] public string EducationLevel { get; set; } = string.Empty;
+        /// <summary>Internal, External or Both ("Requisition Type").</summary>
+        [JsonPropertyName("openTo")] public string OpenTo { get; set; } = string.Empty;
+        [JsonPropertyName("reportsTo")] public string ReportsTo { get; set; } = string.Empty;
+        [JsonPropertyName("additionalInformation")] public string AdditionalInformation { get; set; } = string.Empty;
+        /// <summary>Department and other dimensions, labelled with the dimension name.</summary>
+        [JsonPropertyName("dimensions")] public List<LabelValueDto> Dimensions { get; set; } = [];
+
         /// <summary>Documents applicants must attach (portal configuration).</summary>
         [JsonPropertyName("requiredDocuments")]
         public List<JobRequirementDto> RequiredDocuments { get; set; } = [];
+    }
+
+    public class LabelValueDto
+    {
+        [JsonPropertyName("label")] public string Label { get; set; } = string.Empty;
+        [JsonPropertyName("value")] public string Value { get; set; } = string.Empty;
     }
 
     public class JobDetailsDto

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { advertLines, advertRows, advertFields, fixText } from "./jobAdvert.js";
+import { advertLines, advertRows, closingLabel, daysLeft, displayDate, fixText, jobOverview } from "./jobAdvert.js";
 
 test("numbering and colon prefixes are removed without exposing requirement codes", () => {
   assert.deepEqual(advertLines([
@@ -22,26 +22,27 @@ test("actual and SOAP string arrays are supported; malformed JSON is explicit", 
   assert.throws(() => advertRows("broken"), SyntaxError);
 });
 
-test("advert metadata keeps labels and leaves unavailable BC values blank", () => {
-  const fields = Object.fromEntries(advertFields({
-    requisitionType: "Both", dutyStation: "", basicSalary: null,
-    allowances: undefined, employmentTerms: "   "
-  }));
-  assert.equal(fields["Requisition type"], "Both");
-  for (const label of ["Duty station", "Basic salary", "Allowances", "Terms of employment"]) {
-    assert.equal(fields[label], "");
-  }
+test("job overview drops blank values and labels department dimensions", () => {
+  const rows = jobOverview({
+    documentNo: "EMP-REQ_0001", jobRefNo: "", vacancy: 1, contractType: "Contract", jobGrade: "  ",
+    openTo: "Both", startDate: "2026-12-02", endDate: "2027-02-04",
+    dimensions: [{ label: "Department", value: "Finance & Administration" }],
+  });
+  assert.deepEqual(rows, [
+    ["Reference", "EMP-REQ_0001"], ["Department", "Finance & Administration"], ["Contract", "Contract"],
+    ["Vacancies", "1"], ["Open to", "Internal and external candidates"],
+    ["Posted", "2 Dec 2026"], ["Closing date", "4 Feb 2027"],
+  ]);
 });
 
-test("BC text and numeric values are displayed without substitutions", () => {
-  const fields = Object.fromEntries(advertFields({
-    dutyStation: "Main Campus", employmentTerms: "Fixed-term",
-    basicSalary: 123456.75, allowances: 0
-  }));
-  assert.equal(fields["Duty station"], "Main Campus");
-  assert.equal(fields["Terms of employment"], "Fixed-term");
-  assert.equal(fields["Basic salary"], "123456.75");
-  assert.equal(fields.Allowances, "0");
+test("closing countdown counts whole days to the end of the closing date", () => {
+  const now = new Date(2026, 11, 6, 18, 30);
+  assert.equal(closingLabel(daysLeft("2026-12-06", now)), "Closes today");
+  assert.equal(closingLabel(daysLeft("2026-12-07", now)), "1 day left");
+  assert.equal(closingLabel(daysLeft("2027-02-04", now)), "60 days left");
+  assert.equal(closingLabel(daysLeft("2026-12-05", now)), "Closed");
+  assert.equal(daysLeft("", now), null);
+  assert.equal(displayDate("bad"), "");
 });
 
 test("mis-decoded dashes and quotes are repaired", () => {

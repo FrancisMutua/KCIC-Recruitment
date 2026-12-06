@@ -60,7 +60,8 @@ namespace Recruitment.Server.Controllers
                 var requirementsTask = _bc.GetJobRequirementsAsync(jobId);
                 var responsibilitiesTask = _bc.GetJobResponsibilitiesAsync(jobId);
                 var competenciesTask = _bc.GetKeyCompetenciesAsync(jobId);
-                await Task.WhenAll(descriptionTask, requirementsTask, responsibilitiesTask, competenciesTask);
+                var advertTask = LoadAdvertDetailsAsync(job.DocumentNo);
+                await Task.WhenAll(descriptionTask, requirementsTask, responsibilitiesTask, competenciesTask, advertTask);
 
                 var description = BcJson.Object(descriptionTask.Result);
                 job.Purpose = BcJson.Text(description, "jobPurpose");
@@ -73,12 +74,35 @@ namespace Recruitment.Server.Controllers
                 if (responsibilities.Count == 0 && !string.IsNullOrWhiteSpace(responsibilitiesText))
                     responsibilities.Add(new JobResponsibilityDto { Code = "1", Description = responsibilitiesText });
 
+                var advert = advertTask.Result;
+                if (advert != null)
+                {
+                    job.JobRefNo = BcJson.Text(advert, "jobRefNo");
+                    job.JobGrade = BcJson.Text(advert, "jobGrade");
+                    job.ContractType = BcJson.Text(advert, "contractType");
+                    job.DurationOfService = BcJson.Text(advert, "durationOfService");
+                    job.EducationLevel = BcJson.Text(advert, "educationLevel");
+                    job.OpenTo = BcJson.Text(advert, "openTo");
+                    job.ReportsTo = BcJson.Text(advert, "reportsTo");
+                    job.AdditionalInformation = BcJson.Text(advert, "additionalInformation");
+                    job.Dimensions = (advert["dimensions"] as JsonArray ?? []).OfType<JsonObject>()
+                        .Select(d => new LabelValueDto { Label = BcJson.Text(d, "label"), Value = BcJson.Text(d, "value") })
+                        .Where(d => d.Value.Length > 0).ToList();
+                    if (string.IsNullOrWhiteSpace(job.Purpose)) job.Purpose = BcJson.Text(advert, "mainObjective");
+                }
+
+                // Prefer the job's requirement/competency lines; fall back to the requisition's free text.
+                var requirements = BcJson.List<JobRequirementDto>(requirementsTask.Result);
+                var competencies = BcJson.List<JobRequirementDto>(competenciesTask.Result);
+                AddFreeText(requirements, BcJson.Text(advert, "professionalQualifications"));
+                AddFreeText(competencies, BcJson.Text(advert, "keyCompetences"));
+
                 return Ok(Success(new JobDetailsDto
                 {
                     JobInfo = job,
-                    Requirements = BcJson.List<JobRequirementDto>(requirementsTask.Result),
+                    Requirements = requirements,
                     Responsibilities = responsibilities,
-                    Competencies = BcJson.List<JobRequirementDto>(competenciesTask.Result)
+                    Competencies = competencies
                 }));
             }
             catch (Exception ex)
@@ -86,6 +110,23 @@ namespace Recruitment.Server.Controllers
                 _logger.LogError(ex, "Error fetching job details for {JobId}", jobId);
                 return BadRequest(Failure(ErrorText.From(ex)));
             }
+        }
+
+        /// <summary>GetJobAdvertDetails, or null when this Business Central does not have it yet.</summary>
+        private async Task<JsonObject?> LoadAdvertDetailsAsync(string requisitionNo)
+        {
+            try { return BcJson.Object(await _bc.GetJobAdvertDetailsAsync(requisitionNo)); }
+            catch (BusinessCentralException ex)
+            {
+                _logger.LogWarning("GetJobAdvertDetails unavailable for {RequisitionNo}: {Message}", requisitionNo, ex.Message);
+                return null;
+            }
+        }
+
+        private static void AddFreeText(List<JobRequirementDto> rows, string text)
+        {
+            if (rows.Count == 0 && !string.IsNullOrWhiteSpace(text))
+                rows.Add(new JobRequirementDto { Code = "1", Description = text });
         }
 
         // ── Starting and tracking applications ─────────────────────────────────
@@ -487,18 +528,32 @@ namespace Recruitment.Server.Controllers
         }
 
         [HttpPost("submit-application")]
-        public Task<IActionResult> SubmitFinalApplication(string applicationNo) =>
+        public Task<IActionResult> SubmitFinalApplication(string applicationNo, [FromBody] SubmitDeclarationDto declaration) =>
             EditAsync(applicationNo, async app =>
             {
+                var signatureError = DeclarationError(declaration, app.Details);
+                if (signatureError != null) return BadRequest(Failure(signatureError));
+
                 var missing = await MissingItemsAsync(applicationNo, app.Details);
                 if (missing.Count > 0)
                     return BadRequest(new ApiResponse<List<string>> { Success = false, Message = "Complete the following before submitting: " + string.Join(" ", missing), Data = missing });
 
-                await _bc.SubmitApplicationAsync(applicationNo);
+                await _bc.SubmitApplicationWithDeclarationAsync(applicationNo, ApplicationRules.NormaliseName(declaration.Signature));
                 if (!await _bc.IsApplicationSubmittedAsync(applicationNo))
                     return BadRequest(Failure("Business Central did not confirm the submission. Please try again."));
                 return Ok(Success(true, "Application submitted"));
             });
+
+        /// <summary>The declaration must be accepted and signed with the applicant's own first and last name.</summary>
+        private static string? DeclarationError(SubmitDeclarationDto? declaration, JsonObject details)
+        {
+            if (declaration is not { Accepted: true }) return "Accept the declaration before submitting.";
+            var signature = ApplicationRules.NormaliseName(declaration.Signature);
+            if (signature.Length == 0) return "Type your full name as your signature.";
+            if (!ApplicationRules.SignatureMatches(signature, BcJson.Text(details, "FirstName"), BcJson.Text(details, "LastName")))
+                return "Your signature must be your full name as given in Personal Details.";
+            return null;
+        }
 
         // ── Helpers ────────────────────────────────────────────────────────────
 

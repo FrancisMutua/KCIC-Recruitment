@@ -37,6 +37,7 @@ namespace Recruitment.Server.Services
         // ── Job adverts ────────────────────────────────────────────────────────
         public Task<string> GetAdvertisedJobsAsync() => _bc.InvokeAsync("GetAdvertisedJobs");
         public Task<string> GetJobRequirementsAsync(string jobId) => _bc.InvokeAsync("GetJobRequirements", ("jobId", Code(jobId, 20)));
+        public Task<string> GetJobAdvertDetailsAsync(string requisitionNo) => _bc.InvokeAsync("GetJobAdvertDetails", ("requisitionNo", Code(requisitionNo, 20)));
         public Task<string> GetJobResponsibilitiesAsync(string jobId) => _bc.InvokeAsync("GetJobResponsibilities", ("jobId", Code(jobId, 20)));
         public Task<string> GetKeyCompetenciesAsync(string jobId) => _bc.InvokeAsync("GetKeyCompetencies", ("jobId", Code(jobId, 20)));
         public Task<string> GetJobDescriptionAsync(string requisitionNo) => _bc.InvokeAsync("GetJobDescription", ("requisitionNo", Code(requisitionNo, 20)));
@@ -51,6 +52,8 @@ namespace Recruitment.Server.Services
         public Task<bool> IsApplicationSubmittedAsync(string applicationNo) =>
             _bc.InvokeBoolAsync("IsApplicationSubmitted", ("applicationNo", Code(applicationNo, 20)));
         public Task SubmitApplicationAsync(string applicationNo) => _bc.InvokeAsync("SubmitApplication", ("applicationNo", Code(applicationNo, 20)));
+        public Task SubmitApplicationWithDeclarationAsync(string applicationNo, string signature) =>
+            _bc.InvokeAsync("SubmitApplicationWithDeclaration", ("applicationNo", Code(applicationNo, 20)), ("signature", Text(signature, 100)));
 
         public Task UpdateApplicationPersonalDetailsAsync(string applicationNo, string salutation, string firstName, string middleName,
             string lastName, string idPassportNo, string email, int phoneNo, int altPhoneNo, DateTime dateOfBirth, string gender,

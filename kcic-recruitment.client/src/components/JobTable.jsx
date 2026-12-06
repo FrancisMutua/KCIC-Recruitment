@@ -7,6 +7,7 @@ import { DataTable } from "./ui/DataTable";
 import { Button } from "./ui/button";
 import { fixText } from "../lib/jobAdvert";
 import { apiFetch, readJson } from "../lib/http";
+import useApplyForJob from "../hooks/useApplyForJob";
 
 const JobTable = ({ basePath = "/job-details" }) => {
   const [advertisedJobs, setAdvertisedJobs] = useState([]);
@@ -14,6 +15,7 @@ const JobTable = ({ basePath = "/job-details" }) => {
   const [error, setError] = useState("");
 
   const navigate = useNavigate();
+  const { apply, applyingFor } = useApplyForJob();
 
   useEffect(function () {
     const controller = new AbortController();
@@ -91,13 +93,21 @@ const JobTable = ({ basePath = "/job-details" }) => {
         const job = row.original;
         return (
           <div className="flex items-center gap-2">
-            <Button 
+            <Button
                 size="sm"
                 className="btn-primary h-8 rounded-lg px-3 text-xs"
+                disabled={Boolean(applyingFor)}
+                onClick={() => apply(job)}
+                title="Start your application now"
+            >
+                {applyingFor === job.documentNo ? "Opening…" : "Apply"}
+            </Button>
+            <button
+                className="h-8 rounded-lg border border-slate-300 px-3 text-xs font-semibold text-brand-green-700 transition-colors hover:border-brand-green hover:bg-brand-green-50"
                 onClick={() => navigate(`${basePath}/${encodeURIComponent(job.jobId)}?requisitionNo=${encodeURIComponent(job.documentNo)}`)}
             >
                 Details
-            </Button>
+            </button>
             <button 
               className="rounded-lg border border-slate-300 p-1.5 text-brand-green-700 transition-colors hover:border-brand-green hover:bg-brand-green-50"
               onClick={() => handleShare(job.jobId, job.documentNo)}
@@ -109,7 +119,7 @@ const JobTable = ({ basePath = "/job-details" }) => {
         );
       },
     },
-  ], [basePath, navigate]);
+  ], [basePath, navigate, apply, applyingFor]);
 
   return (
     <div>

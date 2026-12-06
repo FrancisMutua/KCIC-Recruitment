@@ -89,6 +89,14 @@ namespace Recruitment.Server.DTOs
         public string TrainingDescription { get; set; } = string.Empty;
     }
 
+    /// <summary>Declaration — the last part of the KCIC application form.</summary>
+    public class SubmitDeclarationDto
+    {
+        public bool Accepted { get; set; }
+        /// <summary>The applicant's full name, typed as their signature.</summary>
+        public string Signature { get; set; } = string.Empty;
+    }
+
     /// <summary>Section 8 — InsertWorkExperience.</summary>
     public class AddWorkExperienceDto
     {

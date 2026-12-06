@@ -216,7 +216,7 @@ namespace Recruitment.Server.Controllers
         /// </summary>
         private static bool IsProfileComplete(System.Text.Json.Nodes.JsonObject profile) =>
             !string.IsNullOrWhiteSpace(BcValue.PhoneForDisplay(BcJson.Text(profile, "TelephoneNo"))) &&
-            new[] { "DateOfBirth", "PostalAddress", "Country" }.All(key => !string.IsNullOrWhiteSpace(BcJson.Text(profile, key)));
+            new[] { "DateOfBirth", "PostalAddress" }.All(key => !string.IsNullOrWhiteSpace(BcJson.Text(profile, key)));
 
         [Authorize]
         [HttpGet("profile")]

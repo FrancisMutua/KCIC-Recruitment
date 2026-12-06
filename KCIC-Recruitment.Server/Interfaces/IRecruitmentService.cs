@@ -20,6 +20,8 @@ namespace Recruitment.Server.Interfaces
         // ── Job adverts ───────────────────────────────────────────────────────
         Task<string> GetAdvertisedJobsAsync();
         Task<string> GetJobRequirementsAsync(string jobId);
+        /// <summary>Terms, reporting line, department and free text of an advertised requisition.</summary>
+        Task<string> GetJobAdvertDetailsAsync(string requisitionNo);
         Task<string> GetJobResponsibilitiesAsync(string jobId);
         Task<string> GetKeyCompetenciesAsync(string jobId);
         Task<string> GetJobDescriptionAsync(string requisitionNo);
@@ -31,6 +33,8 @@ namespace Recruitment.Server.Interfaces
         Task<string> GetJobApplicationDetailsAsync(string applicationNo);
         Task<bool> IsApplicationSubmittedAsync(string applicationNo);
         Task SubmitApplicationAsync(string applicationNo);
+        /// <summary>Submits and records the declaration (accepted, today's date, typed signature).</summary>
+        Task SubmitApplicationWithDeclarationAsync(string applicationNo, string signature);
 
         Task UpdateApplicationPersonalDetailsAsync(string applicationNo, string salutation, string firstName, string middleName,
             string lastName, string idPassportNo, string email, int phoneNo, int altPhoneNo, DateTime dateOfBirth, string gender,

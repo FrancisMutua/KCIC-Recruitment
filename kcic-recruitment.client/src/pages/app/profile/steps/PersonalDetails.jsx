@@ -148,9 +148,6 @@ const PersonalDetails = ({ profile, handleChange, onNext, saving }) => {
         <GlobalDropdown source="SOAP" type="Citizenship" label="Citizenship" name="citizenship" value={profile.citizenship}
           onChange={(val) => updateField("citizenship", val)} placeholder="Select Citizenship" />
 
-        <GlobalDropdown source="SOAP" type="Countries" label="Country of Residence" name="country" value={profile.country}
-          onChange={(val) => updateField("country", val)} />
-
         <GlobalDropdown source="SOAP" type="County" label="County of Residence" name="county" value={profile.county}
           onChange={(val) => updateField("county", val)} />
 

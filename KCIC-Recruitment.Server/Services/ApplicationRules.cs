@@ -27,6 +27,19 @@ namespace Recruitment.Server.Services
             _ => "Submitted"
         };
 
+        /// <summary>Trims and collapses spaces in a typed name.</summary>
+        public static string NormaliseName(string? name) =>
+            string.Join(' ', (name ?? string.Empty).Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries));
+
+        /// <summary>A typed signature must contain the applicant's first and last names (any order, any case).</summary>
+        public static bool SignatureMatches(string signature, string firstName, string lastName)
+        {
+            var words = NormaliseName(signature).Split(' ').Select(w => w.ToUpperInvariant()).ToHashSet();
+            bool Has(string name) => NormaliseName(name).Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                .All(part => words.Contains(part.ToUpperInvariant()));
+            return !string.IsNullOrWhiteSpace(firstName) && !string.IsNullOrWhiteSpace(lastName) && Has(firstName) && Has(lastName);
+        }
+
         /// <summary>
         /// UploadDocument does not store a document type and GetAttachedDocuments does not return one,
         /// so the category code is kept as a file-name prefix: "CV__my resume.pdf".
