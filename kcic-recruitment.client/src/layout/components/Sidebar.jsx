@@ -55,7 +55,6 @@ const Sidebar = ({ isOpen, onClose }) => {
             {menuItems.map((item) => {
               const isActive = 
                   location.pathname === item.path || 
-                  (item.path === '/app/profile' && location.pathname === '/app/profile-update') ||
                   (item.path === '/app/applications' && (location.pathname.startsWith('/app/application-details') || location.pathname.startsWith('/app/job-details')));
               return (
                 <div key={item.name} className="relative">

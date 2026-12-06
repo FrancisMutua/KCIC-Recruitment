@@ -1,6 +1,7 @@
 import {
   createBrowserRouter,
   createRoutesFromElements,
+  Navigate,
   Route,
   RouterProvider,
 } from "react-router-dom";
@@ -10,7 +11,6 @@ import GlobalLayout from "./layout/GlobalLayout";
 import ActivateAccount from "./pages/auth/ActivateAccount";
 import Dashboard from "./pages/app/Dashboard";
 import Applications from "./pages/app/Applications";
-import Profile from "./pages/app/Profile";
 import Settings from "./pages/app/Settings";
 import ProfileUpdate from "./pages/app/ProfileUpdate";
 import ApplicationDetails from "./pages/app/ApplicationDetails";
@@ -30,9 +30,9 @@ const router = createBrowserRouter(
       <Route path="/app" element={<AppLayout />}>
         <Route index element={<Dashboard />} />
         <Route path="applications" element={<Applications />} />
-        <Route path="profile" element={<Profile />} />
+        <Route path="profile" element={<ProfileUpdate />} />
         <Route path="settings" element={<Settings />} />
-        <Route path="profile-update" element={<ProfileUpdate />} />
+        <Route path="profile-update" element={<Navigate to="/app/profile" replace />} />
         <Route path="application-details/:applicationNo" element={<ApplicationDetails />} />
         <Route path="job-details/:jobId" element={<JobDetails />} />
       </Route>

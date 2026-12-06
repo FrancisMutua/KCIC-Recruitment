@@ -123,7 +123,7 @@ const AuthModals = () => {
       closeModals();
 
       if (!isProfileUpdated) {
-          navigate("/app/profile-update");
+          navigate("/app/profile");
       } else {
           navigate("/app");
       }

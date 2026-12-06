@@ -113,7 +113,7 @@ const ApplicationWizard = ({ applicationNo, mode = "application" }) => {
     if (isProfile && activeStep === STEPS.length - 1) {
       toast.success("Profile saved. It will fill in your next application.");
       localStorage.removeItem(`app_step_${applicationNo}`);
-      navigate("/app/profile");
+      navigate("/app");
       return;
     }
     goTo(activeStep + 1);
@@ -215,10 +215,10 @@ const ApplicationWizard = ({ applicationNo, mode = "application" }) => {
   return (
     <div className="space-y-4">
       <button
-        onClick={() => navigate(isProfile ? "/app/profile" : "/app/applications")}
+        onClick={() => navigate(isProfile ? "/app" : "/app/applications")}
         className="flex items-center gap-2 text-brand-green-600 hover:text-brand-green-700 font-medium transition-colors"
       >
-        <IconArrowLeft size={20} /> {isProfile ? "Back to Profile" : "Back to My Applications"}
+        <IconArrowLeft size={20} /> {isProfile ? "Back to Dashboard" : "Back to My Applications"}
       </button>
 
       <div className="max-w-full mx-auto">
