@@ -1,6 +1,6 @@
 import { IconCheck, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 import { advertLines, fixText } from "../lib/jobAdvert";
-import { applicationSteps, organization } from "../content/organization";
+import { organization } from "../content/organization";
 
 function Section({ title, children }) {
   return <section className="space-y-3">
@@ -10,9 +10,13 @@ function Section({ title, children }) {
 }
 
 /** A bulleted list from BC lines; hidden when empty. */
-export function ListSection({ title, rows }) {
+/** A bulleted advert section. With emptyText, the heading stays and the text shows when there are no lines. */
+export function ListSection({ title, rows, emptyText }) {
   const lines = advertLines(rows);
-  if (!lines.length) return null;
+  if (!lines.length) {
+    if (!emptyText) return null;
+    return <Section title={title}><p className="text-sm italic text-slate-500">{emptyText}</p></Section>;
+  }
   return <Section title={title}>
     <ul className="space-y-2.5">
       {lines.map((line, index) => <li key={`${index}-${line}`} className="flex gap-3 text-slate-700">
@@ -27,23 +31,6 @@ export function TextSection({ title, text }) {
   const value = fixText(text).trim();
   if (!value) return null;
   return <Section title={title}><p className="whitespace-pre-wrap leading-relaxed text-slate-700">{value}</p></Section>;
-}
-
-export function HowToApply({ documents }) {
-  return <Section title="How to apply">
-    <ol className="space-y-4">
-      {applicationSteps.map((step, index) => <li key={step.title} className="flex gap-4">
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-green-50 text-sm font-semibold text-brand-green-700">{index + 1}</span>
-        <div>
-          <p className="font-medium text-slate-900">{step.title}</p>
-          <p className="text-sm text-slate-600">{step.text}</p>
-          {step.title.startsWith("Attach") && documents?.length > 0 && <ul className="mt-2 flex flex-wrap gap-2">
-            {documents.map((doc) => <li key={doc.code} className="rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700">{doc.description}</li>)}
-          </ul>}
-        </div>
-      </li>)}
-    </ol>
-  </Section>;
 }
 
 export function AboutOrganization() {

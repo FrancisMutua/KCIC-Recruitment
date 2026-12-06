@@ -14,6 +14,7 @@ import {
 import logo from "../assets/images/logo.png";
 import { useModal } from "../context/ModalContext";
 import { apiFetch, readJson } from "../lib/http";
+import { openApplication, takePendingApplication } from "../lib/applyForJob";
 
 const AuthModals = () => {
   const {
@@ -121,6 +122,19 @@ const AuthModals = () => {
       setPassword("");
 
       closeModals();
+
+      // Continue to the advert the applicant chose before signing in.
+      const pending = takePendingApplication();
+      if (pending) {
+        try {
+          const applicationNo = await openApplication(token.accessToken, pending);
+          toast.success("Your application is open. Complete each step and submit it before the advert closes.");
+          navigate(`/app/application-details/${applicationNo}`);
+          return;
+        } catch (applyError) {
+          toast.error(applyError.message || "Could not open your application.");
+        }
+      }
 
       if (!isProfileUpdated) {
           navigate("/app/profile");

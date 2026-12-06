@@ -7,7 +7,7 @@ import {
   IconClock, IconLink, IconMail, IconUsers,
 } from "@tabler/icons-react";
 import useApplyForJob from "../hooks/useApplyForJob";
-import { AboutOrganization, HowToApply, ListSection, Notices, TextSection } from "../components/JobAdvertContent";
+import { AboutOrganization, ListSection, Notices, TextSection } from "../components/JobAdvertContent";
 import { closingLabel, daysLeft, displayDate, fixText, jobOverview, openToLabel } from "../lib/jobAdvert";
 import { organization } from "../content/organization";
 import { apiFetch, readJson } from "../lib/http";
@@ -18,6 +18,8 @@ const Chip = ({ icon: Icon, children }) => children ? (
     <Icon size={16} aria-hidden="true" /> {children}
   </span>
 ) : null;
+
+const notListed = (what) => `The ${what} for this role have not been listed yet. Contact KCIC HR for details.`;
 
 const JobDetails = () => {
   const { jobId } = useParams();
@@ -125,12 +127,11 @@ const JobDetails = () => {
         <div className="space-y-8">
           <div className="surface space-y-8 p-6 md:p-8">
             <TextSection title="About the role" text={job.purpose} />
-            <ListSection title="Key responsibilities" rows={jobDetails.responsibilities} />
-            <ListSection title="Requirements" rows={jobDetails.requirements} />
-            <ListSection title="Key competencies" rows={jobDetails.competencies} />
+            <ListSection title="Key responsibilities" rows={jobDetails.responsibilities} emptyText={notListed("responsibilities")} />
+            <ListSection title="Requirements" rows={jobDetails.requirements} emptyText={notListed("requirements")} />
+            <ListSection title="Key competencies" rows={jobDetails.competencies} emptyText={notListed("competencies")} />
             <TextSection title="Additional information" text={job.additionalInformation} />
           </div>
-          <div className="surface p-6 md:p-8"><HowToApply documents={job.requiredDocuments} /></div>
           <div className="lg:hidden"><AboutOrganization /></div>
         </div>
 

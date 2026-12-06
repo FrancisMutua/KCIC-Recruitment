@@ -10,7 +10,12 @@ namespace Recruitment.Server.Utilities
     /// </summary>
     public static class BcJson
     {
-        public static readonly JsonSerializerOptions Options = new() { PropertyNameCaseInsensitive = true };
+        // ScalarAsString: BC sends some text properties as numbers (e.g. a line's "code" is its Line No.).
+        public static readonly JsonSerializerOptions Options = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new ScalarAsStringConverter() }
+        };
 
         public static JsonArray Array(string? json)
         {
@@ -63,5 +68,21 @@ namespace Recruitment.Server.Utilities
                 if (string.Equals(name, key, StringComparison.OrdinalIgnoreCase)) return value;
             return null;
         }
+    }
+
+    /// <summary>Reads a JSON string, number or boolean into a string property.</summary>
+    public sealed class ScalarAsStringConverter : System.Text.Json.Serialization.JsonConverter<string>
+    {
+        public override string? Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+            reader.TokenType switch
+            {
+                JsonTokenType.String => reader.GetString(),
+                JsonTokenType.Number => JsonDocument.ParseValue(ref reader).RootElement.GetRawText(),
+                JsonTokenType.True => "true",
+                JsonTokenType.False => "false",
+                _ => throw new JsonException($"Cannot read {reader.TokenType} as text.")
+            };
+
+        public override void Write(Utf8JsonWriter writer, string value, JsonSerializerOptions options) => writer.WriteStringValue(value);
     }
 }

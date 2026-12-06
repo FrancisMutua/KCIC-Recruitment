@@ -18,12 +18,3 @@ export const organization = {
     "Only shortlisted candidates will be contacted.",
   ],
 };
-
-// Steps shown under "How to apply". They describe this portal, so keep them in step with the wizard.
-export const applicationSteps = [
-  { title: "Create an account or sign in", text: "Use a valid email address. We send your activation link there." },
-  { title: "Complete your profile", text: "Your profile fills in the personal details of every application." },
-  { title: "Fill in the application form", text: "Work through the KCIC application form: employment, qualifications, experience and references." },
-  { title: "Attach your documents", text: "Upload the documents listed for this vacancy as PDF files." },
-  { title: "Sign and submit before the closing date", text: "Review your application, accept the declaration and submit. You can track its status in My Applications." },
-];
