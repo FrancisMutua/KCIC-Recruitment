@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 import { IconLoader2 } from "@tabler/icons-react";
 import { load, post } from "../../lib/recruitmentApi";
 import { Field, StepNavigation } from "./Field";
-import { isShown, validateFields } from "../../lib/fieldRules";
+import { isShown, validateFields, withYesNoAsBooleans } from "../../lib/fieldRules";
 
 /**
  * A single-record section of the application (employment status, declarations). Values are read
@@ -45,7 +45,7 @@ export default function FormStep({ applicationNo, config, onBack, onNext }) {
     }
     setSaving(true);
     try {
-      await post(config.savePath, { applicationNo, ...config.toPayload(values) });
+      await post(config.savePath, { applicationNo, ...withYesNoAsBooleans(config.sections, config.toPayload(values)) });
       toast.success("Saved");
       onNext();
     } catch (error) {

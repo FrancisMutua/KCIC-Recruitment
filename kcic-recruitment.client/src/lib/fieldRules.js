@@ -24,3 +24,15 @@ export function validateFields(fields, values, { dateRange } = {}) {
   }
   return errors;
 }
+
+/** A yes/no answer as a boolean: true, "true", "Yes" or 1 is yes; anything else (including blank) is no. */
+export const isYes = (value) => value === true || /^(true|yes|1)$/i.test(String(value ?? "").trim());
+
+/** The payload with every yes/no field of the sections sent as true/false, never "" or text. */
+export function withYesNoAsBooleans(sections, payload) {
+  const result = { ...payload };
+  for (const field of sections.flatMap((section) => section.fields)) {
+    if (field.type === "yesno" && field.name in result) result[field.name] = isYes(result[field.name]);
+  }
+  return result;
+}

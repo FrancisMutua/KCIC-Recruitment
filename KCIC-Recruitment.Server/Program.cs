@@ -8,7 +8,25 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 
-builder.Services.AddControllers();
+builder.Services.AddControllers()
+    .AddJsonOptions(options =>
+    {
+        options.JsonSerializerOptions.Converters.Add(new Recruitment.Server.Utilities.LenientBoolConverter());
+        options.JsonSerializerOptions.Converters.Add(new Recruitment.Server.Utilities.LenientNullableDateTimeConverter());
+    })
+    // Say which field was rejected instead of "One or more validation errors occurred."
+    .ConfigureApiBehaviorOptions(options => options.InvalidModelStateResponseFactory = context =>
+    {
+        var failed = context.ModelState.Where(entry => entry.Value?.Errors.Count > 0).ToList();
+        // A bad JSON value also marks the whole body ("request") as missing; report only the field.
+        if (failed.Any(entry => entry.Key.StartsWith('$'))) failed = failed.Where(entry => entry.Key.StartsWith('$')).ToList();
+        var problems = failed
+            .Select(entry => $"{entry.Key.TrimStart('$', '.')}: {entry.Value!.Errors[0].ErrorMessage}".Trim(' ', ':'))
+            .ToList();
+        var message = problems.Count == 0 ? "The request could not be read." : "Could not save: " + string.Join("; ", problems);
+        return new Microsoft.AspNetCore.Mvc.BadRequestObjectResult(
+            new Recruitment.Server.Models.ApiResponse<object> { Success = false, Message = message });
+    });
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

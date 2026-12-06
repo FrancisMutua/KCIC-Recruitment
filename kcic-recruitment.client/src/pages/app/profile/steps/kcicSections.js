@@ -2,6 +2,7 @@
 // codeunit 70007. Field lengths follow the AL parameters / table fields the values are stored in.
 import { AcademicLevelOptions } from "../../../../constants/enums.js";
 import { isBlank } from "../../../../lib/applicationValidation.js";
+import { isYes } from "../../../../lib/fieldRules.js";
 
 const enc = encodeURIComponent;
 const dateOrNull = (value) => (isBlank(value) ? null : value);
@@ -97,12 +98,18 @@ const otherDetailKeys = [
   "AccSexualHarassment",
 ];
 const camel = (key) => key[0].toLowerCase() + key.slice(1);
+// The 5(c)–(i) questions; their other keys are free text and dates.
+const otherDetailFlags = new Set([
+  "InterviewedAtKCIC", "RelativeAtKCIC", "ConflictOfInterest", "DismissedFromEmployment", "LitigationLast3Years",
+  "ConvictedLast3Years", "AccFraudBriberyCorruption", "AccSlaveryTrafficking", "AccMoneyLaundering", "AccTerrorism",
+  "AccChildVulnerableRights", "AccSexualHarassment",
+]);
 
 export const otherDetails = {
   savePath: "update-other-details",
   fromDetails: (d) => ({
-    ...Object.fromEntries(otherDetailKeys.map((key) => [camel(key), typeof d[key] === "boolean" ? d[key] : d[key] ?? ""])),
-    disabled: d.PWD === true,
+    ...Object.fromEntries(otherDetailKeys.map((key) => [camel(key), otherDetailFlags.has(key) ? isYes(d[key]) : d[key] ?? ""])),
+    disabled: isYes(d.PWD),
     disabilityType: d.DisabilityType || "",
     pwdNumber: d.PWDNumber || "",
   }),
