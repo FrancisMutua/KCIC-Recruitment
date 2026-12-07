@@ -4,10 +4,11 @@
 
 /* Brand colours come from the KCIC logo (see tailwind.config.js). */
 @layer base {
-  /* Fluid scale: every size in the UI is in rem, so the whole interface grows in proportion with the
-     screen. 16px up to ~1540px wide (laptops, tablets, phones), then up to 20px at 2560px (large monitors). */
+  /* Proportional scale. Every size in the UI is in rem, so the root font size sets the scale of the whole
+     interface. Up to 1366px wide (laptops, tablets, phones) it is 16px; wider screens scale it with the
+     screen width (16px per 1366px), so a 1920px or 4K screen shows the same layout, only larger. */
   html {
-    font-size: clamp(16px, 0.39vw + 10px, 20px);
+    font-size: max(16px, calc(100vw * 16 / 1366));
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
   }
@@ -134,3 +135,19 @@ input:not([type="checkbox"]):not([type="radio"]) {
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
 }
+
+/* Icons are drawn with pixel sizes; express them in rem so they scale with everything else.
+   Kept outside @layer: Tailwind drops layered rules whose class (added by the icon library at run time)
+   does not appear in the source files. */
+svg.tabler-icon[width="12"] { width: 0.75rem; height: 0.75rem; }
+svg.tabler-icon[width="14"] { width: 0.875rem; height: 0.875rem; }
+svg.tabler-icon[width="16"] { width: 1rem; height: 1rem; }
+svg.tabler-icon[width="18"] { width: 1.125rem; height: 1.125rem; }
+svg.tabler-icon[width="20"] { width: 1.25rem; height: 1.25rem; }
+svg.tabler-icon[width="22"] { width: 1.375rem; height: 1.375rem; }
+svg.tabler-icon[width="24"] { width: 1.5rem; height: 1.5rem; }
+svg.tabler-icon[width="28"] { width: 1.75rem; height: 1.75rem; }
+svg.tabler-icon[width="32"] { width: 2rem; height: 2rem; }
+svg.tabler-icon[width="36"] { width: 2.25rem; height: 2.25rem; }
+svg.tabler-icon[width="40"] { width: 2.5rem; height: 2.5rem; }
+svg.tabler-icon[width="48"] { width: 3rem; height: 3rem; }

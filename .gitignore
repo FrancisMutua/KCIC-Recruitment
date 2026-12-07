@@ -10,8 +10,6 @@ node_modules/
 dist/
 build/
 coverage/
-.env
-.env.local
 .env.development.local
 .env.test.local
 .env.production.local
@@ -46,7 +44,6 @@ full_build_output.txt
 *.swo
 
 # VS Code
-.vscode/
 
 # User-specific files
 *.rsuser
@@ -67,3 +64,4 @@ kcic-recruitment.client/build_output.txt
 
 # Debug output from the JS project build on macOS (backslash in the folder name)
 kcic-recruitment.client/obj\\*
+config.bat

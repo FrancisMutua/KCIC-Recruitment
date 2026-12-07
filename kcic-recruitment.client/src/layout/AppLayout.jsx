@@ -23,7 +23,7 @@ const AppLayout = () => {
         {/* Dynamic Page Content */}
         <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth flex flex-col pt-4 lg:pt-6">
           <div className="flex-1 px-3 sm:px-4 lg:px-6">
-            <div className="max-w-screen-2xl mx-auto space-y-6">
+            <div className="max-w-[96rem] mx-auto space-y-6">
               <Outlet />
             </div>
           </div>
