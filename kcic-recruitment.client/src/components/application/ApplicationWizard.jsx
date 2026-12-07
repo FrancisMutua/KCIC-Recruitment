@@ -246,11 +246,10 @@ const ApplicationWizard = ({ applicationNo, mode = "application" }) => {
           </div>
         ) : (
           <>
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-6 mb-6 overflow-x-auto">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 mb-6">
               <Stepper steps={STEPS} activeStep={activeStep} onStepClick={(index) => index <= activeStep && goTo(index)} stepBgColor="bg-white" />
-              <p className="mt-4 text-center text-sm text-slate-600 sm:hidden">Step {activeStep + 1} of {STEPS.length}: {STEPS[activeStep]}</p>
             </div>
-            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-8">
+            <div className="bg-white rounded-2xl shadow-sm border border-slate-200/80 p-4 sm:p-6 lg:p-8">
               {stepContent[activeStep]()}
             </div>
           </>

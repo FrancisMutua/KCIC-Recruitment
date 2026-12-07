@@ -4,6 +4,13 @@
 
 /* Brand colours come from the KCIC logo (see tailwind.config.js). */
 @layer base {
+  /* Fluid scale: every size in the UI is in rem, so the whole interface grows in proportion with the
+     screen. 16px up to ~1540px wide (laptops, tablets, phones), then up to 20px at 2560px (large monitors). */
+  html {
+    font-size: clamp(16px, 0.39vw + 10px, 20px);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
   body {
     font-family: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
     @apply bg-slate-50 text-slate-800 antialiased;

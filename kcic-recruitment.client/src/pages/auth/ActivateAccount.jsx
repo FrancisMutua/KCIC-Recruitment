@@ -53,7 +53,7 @@ const ActivateAccount = () => {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh] p-4 text-center">
-      <div className="bg-white p-8 rounded-lg shadow-lg max-w-md w-full">
+      <div className="bg-white p-5 sm:p-8 rounded-lg shadow-lg max-w-md w-full">
         {status === "loading" && (
           <div className="flex flex-col items-center">
             <IconLoader2 className="animate-spin text-brand-green-600 mb-4" size={48} />

@@ -161,7 +161,7 @@ const BasicProfileForm = () => {
   return (
     <div className="min-h-screen bg-slate-50 py-2 px-2">
       <div className="max-w-full mx-auto bg-white rounded-2xl shadow-sm border border-slate-200/80">
-        <form onSubmit={handleSubmit} className="p-8 space-y-8" noValidate>
+        <form onSubmit={handleSubmit} className="p-4 sm:p-8 space-y-8" noValidate>
           <p className="text-sm text-slate-600">Your profile fills in the personal details of each new application, so you only type them once.</p>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {readOnlyFields.map((field) => (

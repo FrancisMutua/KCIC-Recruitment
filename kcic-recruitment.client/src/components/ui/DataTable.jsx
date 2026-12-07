@@ -59,7 +59,26 @@ export function DataTable({ columns, data }) {
           Total records: <span className="font-semibold text-slate-800">{data.length}</span>
         </div>
       </div>
-      <div>
+      {/* Phones and small tablets: one card per row, every column labelled. */}
+      <ul className="divide-y divide-slate-100 md:hidden">
+        {table.getRowModel().rows?.length ? table.getRowModel().rows.map((row) => (
+          <li key={row.id} className="space-y-2 p-4">
+            {row.getVisibleCells().map((cell) => {
+              const label = typeof cell.column.columnDef.header === "string" ? cell.column.columnDef.header : "";
+              const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+              return label && !/^actions?$/i.test(label) ? (
+                <div key={cell.id} className="flex items-start justify-between gap-4 text-sm">
+                  <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</span>
+                  <span className="min-w-0 break-words text-right text-slate-800">{content}</span>
+                </div>
+              ) : (
+                <div key={cell.id} className="pt-1">{content}</div>
+              );
+            })}
+          </li>
+        )) : <li className="p-6 text-center text-slate-500">No records to show.</li>}
+      </ul>
+      <div className="hidden md:block">
         <Table>
           <TableHeader className="bg-slate-50">
             {table.getHeaderGroups().map((headerGroup) => (

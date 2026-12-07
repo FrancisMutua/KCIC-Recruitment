@@ -118,7 +118,31 @@ export default function RecordStep({ applicationNo, config, onBack, onNext }) {
           <h3 className="text-lg font-semibold text-slate-900">My {config.title}</h3>
           {config.minimum > 0 && <p className={`text-sm ${shortBy ? "text-red-600" : "text-slate-500"}`}>{rows.length} of minimum {config.minimum}</p>}
         </div>
-        <div className="overflow-x-auto">
+        {/* Phones and small tablets: one card per record. */}
+        <ul className="divide-y divide-slate-200 md:hidden">
+          {fetching ? (
+            <li className="flex items-center justify-center gap-2 px-4 py-8 text-slate-500"><IconLoader2 className="animate-spin" /> Loading…</li>
+          ) : rows.length === 0 ? (
+            <li className="px-4 py-8 text-center italic text-slate-500">No {config.title.toLowerCase()} added yet.</li>
+          ) : rows.map((row) => (
+            <li key={config.rowKey(row)} className="space-y-2 p-4">
+              {config.columns.map(([key, label, format]) => {
+                const value = format ? format(row) : String(row[key] ?? "");
+                return value === "" ? null : (
+                  <div key={key} className="text-sm">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
+                    <p className="whitespace-pre-wrap break-words text-slate-700">{value}</p>
+                  </div>
+                );
+              })}
+              <button type="button" onClick={() => removeRow(row)} disabled={saving}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm font-medium text-red-600 hover:bg-red-50 disabled:opacity-50">
+                <IconTrash size={16} /> Remove
+              </button>
+            </li>
+          ))}
+        </ul>
+        <div className="hidden overflow-x-auto md:block">
           <table className="min-w-full divide-y divide-slate-200">
             <thead className="bg-slate-50/80">
               <tr>
