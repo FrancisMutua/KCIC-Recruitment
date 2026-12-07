@@ -105,7 +105,7 @@ const JobDetails = () => {
     <div className="pb-24 lg:pb-10">
       {/* Hero */}
       <div className="bg-hero text-white">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 md:py-12">
+        <div className="mx-auto max-w-screen-2xl px-3 py-6 sm:px-4 lg:px-6 md:py-10">
           <button onClick={() => navigate("/")} className="mb-6 -ml-2 flex items-center gap-2 rounded-lg px-2 py-1 text-sm font-semibold text-white/85 hover:bg-white/10">
             <IconArrowLeft size={18} /> All vacancies
           </button>
@@ -122,7 +122,7 @@ const JobDetails = () => {
         </div>
       </div>
 
-      <div className="mx-auto grid max-w-6xl gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="mx-auto grid max-w-screen-2xl gap-6 px-3 py-6 sm:px-4 lg:px-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* Main column */}
         <div className="space-y-8">
           <div className="surface space-y-8 p-6 md:p-8">
@@ -180,7 +180,7 @@ const JobDetails = () => {
 
       {/* Mobile apply bar */}
       <div className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white/95 p-3 backdrop-blur lg:hidden">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
+        <div className="mx-auto flex max-w-screen-2xl items-center justify-between gap-3">
           <p className="text-sm text-slate-600">{closed ? "Closed" : job.endDate ? `Closes ${displayDate(job.endDate)}` : ""}</p>
           {applyButton()}
         </div>

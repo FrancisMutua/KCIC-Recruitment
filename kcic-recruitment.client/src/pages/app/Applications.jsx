@@ -100,9 +100,9 @@ const Applications = () => {
   ], [navigate]);
 
   return (
-    <div className="py-4 px-2 md:px-6 bg-slate-50 min-h-screen">
+    <div className="bg-slate-50">
       <div className="max-w-full mx-auto">
-        <h3 className="uppercase font-semibold tracking-wide text-sm md:text-2xl mb-6">
+        <h3 className="uppercase font-semibold tracking-wide text-sm md:text-2xl mb-4">
             My Applications
         </h3>
 

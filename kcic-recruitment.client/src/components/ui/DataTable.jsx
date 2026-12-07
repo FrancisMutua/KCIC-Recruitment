@@ -59,8 +59,8 @@ export function DataTable({ columns, data }) {
           Total records: <span className="font-semibold text-slate-800">{data.length}</span>
         </div>
       </div>
-      {/* Phones and small tablets: one card per row, every column labelled. */}
-      <ul className="divide-y divide-slate-100 md:hidden">
+      {/* Phones and tablets: one card per row, every column labelled. */}
+      <ul className="divide-y divide-slate-100 xl:hidden">
         {table.getRowModel().rows?.length ? table.getRowModel().rows.map((row) => (
           <li key={row.id} className="space-y-2 p-4">
             {row.getVisibleCells().map((cell) => {
@@ -78,7 +78,7 @@ export function DataTable({ columns, data }) {
           </li>
         )) : <li className="p-6 text-center text-slate-500">No records to show.</li>}
       </ul>
-      <div className="hidden md:block">
+      <div className="hidden xl:block">
         <Table>
           <TableHeader className="bg-slate-50">
             {table.getHeaderGroups().map((headerGroup) => (
@@ -88,7 +88,7 @@ export function DataTable({ columns, data }) {
               >
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="whitespace-nowrap text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <TableHead key={header.id} className="whitespace-nowrap px-3 text-xs font-semibold uppercase tracking-wide text-slate-500">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -110,7 +110,7 @@ export function DataTable({ columns, data }) {
                   className="border-slate-100 hover:bg-brand-green-50/40"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="whitespace-nowrap text-slate-700">
+                    <TableCell key={cell.id} className={`px-3 align-middle text-slate-700 ${/title|name|description/i.test(String(cell.column.columnDef.header ?? "")) ? "min-w-[10rem]" : "whitespace-nowrap"}`}>
                       {flexRender(
                         cell.column.columnDef.cell,
                         cell.getContext()

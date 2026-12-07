@@ -21,15 +21,15 @@ const AppLayout = () => {
         <Header onMenuClick={() => setIsSidebarOpen(true)} />
 
         {/* Dynamic Page Content */}
-        <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth flex flex-col pt-6 lg:pt-10">
-          <div className="flex-1 px-6 lg:px-10">
-            <div className="max-w-7xl mx-auto space-y-8">
+        <main className="flex-1 overflow-y-auto overflow-x-hidden scroll-smooth flex flex-col pt-4 lg:pt-6">
+          <div className="flex-1 px-3 sm:px-4 lg:px-6">
+            <div className="max-w-screen-2xl mx-auto space-y-6">
               <Outlet />
             </div>
           </div>
           
           {/* Internal Footer (pushed to bottom) */}
-          <div className="w-full mt-12">
+          <div className="w-full mt-8">
             <Footer />
           </div>
         </main>
